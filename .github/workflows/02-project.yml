@@ -1,0 +1,41 @@
+name: Project CI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    name: Сформировать учебный план
+    runs-on: ubuntu-latest
+    steps:
+      - name: Получить код и демонстрационный CSV
+        uses: actions/checkout@v6
+
+      - name: Подготовить Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Построить план из CSV
+        run: >
+          python planner.py
+          --input data/tasks.csv
+          --start 2026-12-07
+          --daily-hours 3
+          --output dist/study-plan.md
+
+      - name: Показать план на странице запуска
+        run: cat dist/study-plan.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Прикрепить отчёт для скачивания
+        uses: actions/upload-artifact@v4
+        with:
+          name: study-plan
+          path: dist/study-plan.md
+          if-no-files-found: error
+          retention-days: 30
